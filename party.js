@@ -159,22 +159,33 @@
     };
   }
 
-    // Применяем координаты друга ПОСЛЕ update движка перед отрисовкой кадра
-  var afterUpdateHooked = false;
+      var dbgEl = null;
+  function setDbg(txt) {
+    if (!dbgEl) {
+      dbgEl = document.createElement("div");
+      dbgEl.style.cssText = "position:fixed;top:4px;left:4px;z-index:99999;background:rgba(0,0,0,0.6);color:#0f0;font:11px monospace;padding:2px 6px;pointer-events:none;";
+      document.body.appendChild(dbgEl);
+    }
+    dbgEl.textContent = txt;
+  }
+
+  var afterUpdateHooked = false, lastRxTxt = "wait";
   function syncRemotePositions() {
     Object.keys(window._RID_REMOTES).forEach(function (id) {
       var r = window._RID_REMOTES[id];
       if (r && r.node && typeof r._targetX === "number" && typeof r._targetY === "number") {
-        var nx = r.node.x + (r._targetX - r.node.x) * 0.45;
-        var ny = r.node.y + (r._targetY - r.node.y) * 0.45;
+        var nx = r.node.x + (r._targetX - r.node.x) * 0.5;
+        var ny = r.node.y + (r._targetY - r.node.y) * 0.5;
         if (Math.abs(r._targetX - nx) < 1) nx = r._targetX;
         if (Math.abs(r._targetY - ny) < 1) ny = r._targetY;
+        r.node.x = nx;
+        r.node.y = ny;
         r.node.setPosition(nx, ny);
         if (r.destination) { r.destination.x = nx; r.destination.y = ny; }
+        lastRxTxt = Math.round(nx) + "," + Math.round(ny);
       }
     });
   }
-
 
   var hooked = false, inviteChecked = false, lastX = null, lastY = null;
   setInterval(function () {
@@ -183,20 +194,20 @@
       var oL = cc.Component.prototype.onLoad, oE = cc.Component.prototype.onEnable;
       cc.Component.prototype.onLoad = function () { if (this && this.spawnOfflinePlayers) installGameHook(this); if (oL) return oL.apply(this, arguments); };
       cc.Component.prototype.onEnable = function () { if (this && this.spawnOfflinePlayers) installGameHook(this); if (oE) return oE.apply(this, arguments); };
-        }
+    }
     if (!afterUpdateHooked && window.cc && cc.director && cc.Director) {
       afterUpdateHooked = true;
       cc.director.on(cc.Director.EVENT_AFTER_UPDATE, syncRemotePositions);
     }
     var game = findComp(function (x) { return x && x.spawnOfflinePlayers && x.initGame; });
-
     if (game) {
       installGameHook(game);
       if (currentRoomId && game.impl && game.impl.botEngine) { game.impl.botEngine.next = function () {}; game.impl.botEngine.ais = []; }
       var me = window._RID_ME_PLR;
-      if (currentRoomId && me && me.node && ws && ws.readyState === WebSocket.OPEN) {
+      if (currentRoomId && me && me.node) {
         var nx = Math.round(me.node.x), ny = Math.round(me.node.y);
-        if (lastX === null || Math.abs(nx - lastX) > 2 || Math.abs(ny - lastY) > 2) {
+        setDbg("ME:" + nx + "," + ny + " | REM:" + lastRxTxt + " | WS:" + (ws ? ws.readyState : -1));
+        if (ws && ws.readyState === WebSocket.OPEN && (lastX === null || Math.abs(nx - lastX) > 1 || Math.abs(ny - lastY) > 1)) {
           lastX = nx; lastY = ny;
           ws.send(JSON.stringify({ type: "MOVE", row: nx, col: ny }));
         }
@@ -231,3 +242,4 @@
     }
   }, 50);
 })();
+
