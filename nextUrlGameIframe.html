@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta http-equiv="content-type" content="text/html; charset=utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+		<title>Ubisoft Connect</title>
+		<link rel="stylesheet" type="text/css" href="loading.css">
+	</head>
+	<body>
+		<!-- Ubisoft loading animation, this can be replaced by a custom loading animation from your website. -->
+		<div class="loading-screen">
+			<div class="logo animate"></div>
+		</div>
+	</body>
+	<script type="text/javascript">
+		document.addEventListener("DOMContentLoaded", function(event) {
+			if (window.parent.isStandalone === 'true') {
+				window.parent.retrieveTicketData();
+				window.parent.document.getElementById('uplay-iframe-container').classList.add('hide');
+			} else {
+				window.parent.retrieveTicketData();
+				window.parent.document.getElementById('uplay-iframe-container').classList.add('hide');
+			}
+		});
+	</script>
+</html>

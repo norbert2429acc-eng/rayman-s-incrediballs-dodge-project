@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://rayman-incrediballs-project.netlify.app/sitemap.xml

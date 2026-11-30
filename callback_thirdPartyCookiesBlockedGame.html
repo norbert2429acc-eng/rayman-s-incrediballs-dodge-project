@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta http-equiv="content-type" content="text/html; charset=utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+		<title>Ubisoft Connect</title>
+		<script src="https://ubistatic2-a.akamaihd.net/uplay-connect/v3/prod/default/sdk/connectSdkPublic.js" type="text/javascript"></script>
+		<link rel="stylesheet" type="text/css" href="loading.css">
+	</head>
+	<body>
+		<!-- Ubisoft loading animation, this can be replaced by a custom loading animation from your website. -->
+		<div class="loading-screen">
+			<div class="logo animate"></div>
+		</div>
+	</body>
+	<script type="text/javascript">
+		//List of parameters depending on your integration
+
+
+		document.addEventListener("DOMContentLoaded", function(event) {
+		
+		var qs = window.location.search;
+		var up = new URLSearchParams(qs);
+		let cur_gameID = up.get('gameID');
+		
+		var myMainPage;
+		myMainPage = location.href.slice(0, location.href.lastIndexOf("/")+1);
+		if (!!cur_gameID) {
+			myMainPage +=  "index.html?gameID=" + cur_gameID;
+		} else {
+			myMainPage +=  "index.html";
+		}
+		
+			Connect.init({
+				env: 'PROD',
+				localLoginExpirationMinutes: 5
+			});
+			Connect.sdk.subscribe(function(sdk) {
+				sdk.getTicketFromSsoId(function(getTicketFromSsoIdResponse) {
+					if (window.opener != null) {
+						window.opener.retrieveTicketData();
+						window.close();
+					} else {
+						window.top.location.href = myMainPage;
+					}
+
+				});
+			});
+		});
+	</script>
+</html>

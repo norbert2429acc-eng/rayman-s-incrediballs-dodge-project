@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta http-equiv="content-type" content="text/html; charset=utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+		<title>Ubisoft Connect</title>
+		<script src="https://ubistatic2-a.akamaihd.net/uplay-connect/v3/prod/default/sdk/connectSdkPublic.js" type="text/javascript"></script>
+		<link rel="stylesheet" type="text/css" href="loading.css">
+	</head>
+	<body>
+		<!-- Ubisoft loading animation, this can be replaced by a custom loading animation from your website. -->
+		<div class="loading-screen">
+			<div class="logo animate"></div>
+		</div>
+	</body>
+	<script type="text/javascript">
+		//List of parameters depending on your integration
+		var myAppId = 'b2f1dcc3-b629-4fdd-b8c3-a8d580dab056';
+		var myGenomeId = '6c8c0b47-0770-408e-a0d2-7214cf82227f';
+		var myLang = 'en-US';
+		var myCallbackPage = location.href.slice(0, location.href.lastIndexOf("/")+1) + "callback_thirdPartyCookiesBlockedGame.html";
+
+		document.addEventListener("DOMContentLoaded", function(event) {
+			var opener_url =  new URL(window.opener.location.href);
+			var up = new URLSearchParams(opener_url);
+			
+			let cur_gameID = up.get('gameID');
+			if (!!cur_gameID) {
+				myCallbackPage +=  '?gameID=' + cur_gameID;
+			}			
+			Connect.init({
+				env: 'PROD',
+				appId: myAppId,
+				genomeId: myGenomeId,
+				lang: myLang,
+				nextUrl: encodeURIComponent(myCallbackPage),
+				thirdPartyCookiesSupport: true
+			});
+			Connect.sdk.subscribe(function(sdk) {
+				sdk.getTicket().subscribe(function(getTicketResponse) {
+		
+					if (getTicketResponse.status === 'ok') {
+						sdk.getProfiles(getTicketResponse.payload.ticket, getTicketResponse.payload.sessionId, getTicketResponse.payload.userId).subscribe(function(getProfilesResponse) {
+							var ubisoftUsername;
+							getProfilesResponse.payload.profiles.forEach(function(profile) {
+								if (profile.platformType === "uplay") {
+									ubisoftUsername = profile.nameOnPlatform;
+								}
+							});
+							//This getTicket() is only done to trigger the redirection to the TPC callback page, the code below should never be reachable as this popup is only opened if TPC are disabled.
+							window.opener.retrieveTicketDataFromCallback(getTicketResponse, ubisoftUsername);
+							window.close();
+
+						});
+					} else {
+						window.close();
+					}
+				});
+			})
+		});
+	</script>
+</html>
